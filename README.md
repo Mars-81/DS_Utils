@@ -36,6 +36,8 @@ The config requires that you have atleast 1 DataStore set up in a table named "D
     }
 if you have RetryOnFailure it will auto attempt to retry a function if it fails, this could increase your read and write usage by a significant margin depending on the data you pass through
 
+When a function is called without an explicit DataStore config, the default datastore is used: if several are configured the alphabetically-first name is chosen (Lua table order is unspecified), so pass an explicit config (or keep a single datastore) when it matters
+
 ### Error Config
 The Config requires that you have a table section named "Error" and needs to be setup like this:
 
@@ -66,7 +68,7 @@ The Config requires that you have a table section named "Cache" which needs to l
         CacheSize = 0, 
     }
 
-The cache config allows for you to let it auto clean whenever it goes above a set number of caches, this cleaning only happens when you add a new cache to the cache if it is too large, MaxCacheSize lets you set how many caches you're fine with saving at a time. **The auto clean only clears out old caches, if you create lots of long lived caches it will not be able to clear those out,** also leave CacheSize untouched as it is for the module script to see how large the cache is to know when to clean the cache.
+The cache config allows for you to let it auto clean whenever it goes above a set number of caches (set CacheAutoClean to false to disable this), this cleaning only happens when you add a new cache to the cache if it is too large, MaxCacheSize lets you set how many caches you're fine with saving at a time. **The auto clean only clears out old caches, if you create lots of long lived caches it will not be able to clear those out,** also leave CacheSize untouched as it is for the module script to see how large the cache is to know when to clean the cache.
 
 ## Wrapped DataStore Functions
 
@@ -86,7 +88,7 @@ Returns specified data type from a key, when specifying "All" it returns 2 value
     ReturnData(DataStore: Config.DataStoreConfig?, Key: string | number, Type: "Value" | "Metadata" | "All"): (any?, any?)
 
 ### SaveData
-Saves provided data to key of chosen DataStore (or first in config), When setting all, provide a table with a "Value" and "Metadata" key otherwise just pass in the data you want to save. This function caches data with the key if caching is configured, first table is a good input for a save all function, second is the function call guide:
+Saves provided data to key of chosen DataStore (or the default datastore), When setting all, provide a table with a "Value" and/or "Metadata" key (keys you omit keep their existing values) otherwise just pass in the data you want to save. This function caches data with the key if caching is configured, first table is a good input for a save all function, second is the function call guide:
 
     local AllData = {
         Value = 100
