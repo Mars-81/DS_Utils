@@ -9,3 +9,4 @@ sourcemap.json
 rokit.toml
 selene.toml
 default.project.json
+pi-session-*
