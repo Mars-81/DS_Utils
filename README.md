@@ -19,6 +19,8 @@ included:
 	- gets the indexed error log, if no index is provided it returns the entire error cache
 		- individual: {key, data, error, DS}
 		- cache: {{key, data, error, DS},...}
+- ReadError(\[index\] | "All")
+	- If passed through you can extract the errors out of the Error cache
 
 you can open up functions from inside the wrapper to expand functionality like giving more direct cache access and more.
 
@@ -27,7 +29,7 @@ Rojo was used to help create this package, if you want to use rojo check out [Ro
 
 # Documentation
 ## Config
-The config serves to tell the wrapper how to run, you can optionally have your config in the ConfigService / Experience config if preferable. Simply replace false for true on the 'ConfigService' variable or delete the Config.luau script and it will fetch the config under the name "DS_Utils".
+The config serves to tell the wrapper how to run, you can optionally have your config in the ConfigService / Experience config if preferable. Simply delete the Config.luau script and it will fetch the config under the name "DS_Utils".
 ### Data Store
 The config requires you have atleast one DataStore setup in a "DataStores" table, the default format is provided in the default config and below:
 ~~~

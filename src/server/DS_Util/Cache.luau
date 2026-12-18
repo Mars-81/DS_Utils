@@ -2,73 +2,82 @@ local Config = require(script.Parent.Config)
 local Cache = {}
 local CacheCMDs = {}
 
-CacheCMDs.Add = function(k: number | string, v: any, t: number)  {
-    if Cache.size() == Config.Cache.MaxCacheSize then
-        if Config.Cache.EvictLastUsed then
-            local oldestKey = nil
-            local oldestTime = os.time()
-            for key, value in pairs(Cache) do
-                if value.t0 < oldestTime then
-                    oldestKey = key
-                    oldestTime = value.t0
-                end
-            end
-            if oldestKey then
-                Cache[oldestKey] = nil
-                Config.Cache.CacheSize -= 1
-            end
+if not Config then 
+    local ConfigService = game:GetService("ConfigService")
+    Config = ConfigService:GetConfig("DS_Utils")
+end
+
+
+-- idk how much I like having a specific k value you need to enter over
+-- just having like a hash table but like this kinda the easiest.
+CacheCMDs.Add = function(k: number | string, v: any, t: number):boolean
+    if Config.Cache.MaxSize and Cache.size() >= Config.Cache.MaxSize then
+        -- remove last item
+    else
+        if Cache[k] then
+            return false
         else
-            return false -- Cache is full and eviction is disabled
+            -- add item to cache
+            Cache[k] = {value = v, timestamp = os.time(), ttl = t + os.time()}
+            return true
         end
     end
-    if not Cache[k] then
-        Cache[k] = {v, t0 = os.time(), t1 = t}
-        Config.Cache.CacheSize += 1
+end
+
+CacheCMDs.Update = function(k: number | string, v: any?, t: number?):boolean
+    if Cache[k] then
+        if v then
+            Cache[k].value = v
+        end
+        if t then
+            Cache[k].ttl = t + os.time()
+        end
         return true
     else
         return false
     end
-}
+end
 
-CacheCMDs.Update = function(k: number | string, v: any?, t: number?) {
-    if Cache[k] then
-        if v then
-            Cache[k][0] = v
-        end
-        if t then
-            Cache[k][2] = t
-        end
-        return true
-    else 
-        return false
-    end
-}
-
-CacheCMDs.Remove = function(k: number | string) {
+CacheCMDs.Remove = function(k: number | string):boolean
     if Cache[k] then
         Cache[k] = nil
-        Config.Cache.CacheSize -= 1
         return true
-    else 
+    else
         return false
     end
-}
+end
 
-CacheCMDs.Clear = function() {
+CacheCMDs.Clear = function():boolean
     Cache = {}
     return true
-}
+end
 
-CacheCMDs.Get = function(k: number | string) {
+CacheCMDs.Get = function(k: number | string):boolean
     if Cache[k] then
-        return Cache[k]
-    else 
-        return nil
+        if Cache[k].ttl > os.time() then
+            return Cache[k].value
+        else
+            Cache[k] = nil
+            return false
+        end
+    else
+        return false
     end
-}
+end
 
-CacheCMDs.Validate = function(k: number | string | "All") {
-
-}
+CacheCMDs.Validate = function(k: number | string | "All"):boolean
+    if k == "All" then
+        for key, value in pairs(Cache) do
+            if value.ttl <= os.time() then
+                Cache[key] = nil
+            end
+        end
+    elseif Cache[k] then
+        if Cache[k].ttl <= os.time() then
+            Cache[k] = nil
+        end
+    end
+    return true
+end
 
 return CacheCMDs

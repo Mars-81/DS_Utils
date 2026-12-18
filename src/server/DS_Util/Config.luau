@@ -32,12 +32,20 @@ Config.General = {
 		Clear = false,
 		Get = false,
 		Validate = false,
+		ReadError = false,
 	},
 	Retry = {
 		Attempts = 3,
 		MinDelay = 2,
 		MaxDelay = 10,
 	},
+}
+
+export type Datastore = {
+	Name: string,
+	RetryOnFailure: boolean?,
+	CacheResults: boolean?,
+	CacheTime: number?,
 }
 
 return Config
