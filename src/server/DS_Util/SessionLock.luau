@@ -2,32 +2,32 @@ local Config = require(script.Parent.Config)
 local Cache = require(script.Parent.Cache)
 local Lock = {}
 
+-- ngl dont know if I actually wrote this or if this is autocomplete, check for validity
+-- yea I think this was autocomplete
+
+if not Config then
+	local ConfigService = game:GetService("ConfigService")
+	Config = ConfigService:GetConfig("DS_Utils")
+end
+
+local LockName = game.JobId
+
 Lock.GenerateLock = function(storeName: string, key: string)
-	local lockKey = storeName .. "_" .. key .. "_lock"
-	local lockValue = os.time() + 30 -- Lock expires after 30 seconds
-	local success, errorMessage = pcall(function()
-		Cache.Add(lockKey, lockValue, 30)
-	end)
+	local lockTime = os.time() + Config.General.SessionLock.LockTime -- Lock expires after 30 seconds
+	Cache.Add(LockName .. key, storeName .. key, lockTime) -- realilistically this is kinda just a bad way to do this caching?
 
-	if not success then
-		error("Failed to generate lock for '" .. storeName .. "' and key '" .. key .. "': " .. errorMessage)
-	end
-
-	return lockKey
+	return { LockName, lockTime }
 end
 
-Lock.RemoveLock = function(lockKey: string)
-	local success, errorMessage = pcall(function()
-		Cache.Remove(lockKey)
-	end)
-
-	if not success then
-		error("Failed to remove lock for key '" .. lockKey .. "': " .. errorMessage)
-	end
+Lock.RemoveLock = function(key: string)
+	Cache.Remove(LockName .. key)
+	-- uh herr derr idk  this legit only effects the cache but like I'm split on if this should call any store calls or not because people may wanna and should want to set custom meta data and if not kinda whats the point of this
+	-- I'll look this over and consider it more when its not 4 am and I'm not tired
 end
 
-Lock.CheckLock = function(lockKey: string)
-	local lockValue = Cache.Get(lockKey)
+-- I hate this game, this kinda sucks
+Lock.CheckLock = function(key: string)
+	local lockValue = Cache.Get(LockName .. key)
 	if lockValue then
 		if os.time() < lockValue then
 			return true -- Lock is still valid
@@ -35,6 +35,9 @@ Lock.CheckLock = function(lockKey: string)
 			Cache.Remove(lockKey) -- Lock has expired, remove it
 			return false
 		end
+
+		-- like may aswell
+		Cache.Validate(key) -- or even all beforehand and then do this if and then if there ret true if not ret false like klajsdkdaskjjdaskl
 	end
 	return false -- No lock found
 end

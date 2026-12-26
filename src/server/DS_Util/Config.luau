@@ -6,6 +6,7 @@ Config.DataStores = {
 		RetryOnFailure = true,
 		CacheResults = false,
 		CacheTime = 0,
+		LockKey = false,
 	},
 }
 
@@ -39,6 +40,9 @@ Config.General = {
 		MinDelay = 2,
 		MaxDelay = 10,
 	},
+	SessionLock = {
+		LockTime = 30, -- amount of time the lock will be active for in seconds before it is nullified unless renewed
+	},
 }
 
 export type Datastore = {
@@ -46,6 +50,7 @@ export type Datastore = {
 	RetryOnFailure: boolean?,
 	CacheResults: boolean?,
 	CacheTime: number?,
+	LockKey: boolean?,
 }
 
 return Config
