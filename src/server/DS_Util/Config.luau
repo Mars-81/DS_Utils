@@ -17,7 +17,7 @@ Config.Cache = {
 }
 
 Config.Error = {
-	PringMSG = true,
+	PrintMSG = true,
 	LogToStore = false,
 	StoreLogTo = "ExampleErrorDataStore",
 	CacheErrors = true,

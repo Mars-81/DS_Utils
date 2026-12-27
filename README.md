@@ -29,16 +29,17 @@ Rojo was used to help create this package, if you want to use rojo check out [Ro
 
 # Documentation
 ## Config
-The config serves to tell the wrapper how to run, you can optionally have your config in the ConfigService / Experience config if preferable. Simply delete the Config.luau script and it will fetch the config under the name "DS_Utils".
+The config serves to tell the wrapper how to run, you can optionally have your config in the ConfigService / Experience config if preferable. Simply delete the Config.luau script and `LoadConfig.luau` will fetch the global snapshot via `ConfigService:GetConfigAsync()` and read the keys `DataStores`, `Cache`, `Error`, and `General`.
 ### Data Store
 The config requires you have atleast one DataStore setup in a "DataStores" table, the default format is provided in the default config and below:
 ~~~
 DataStores {
 	Name {
 		Name: string,
-		Retry: boolean?, -- enables retry on failure
+		RetryOnFailure: boolean?, -- enables retry on failure
 		CacheResults: boolean?,
 		CacheTime: number?,
+		LockKey: boolean?,
 	},
 }
 ~~~
@@ -47,7 +48,7 @@ The cache serves to reduce the amount of DataStore lookups and writes. It can al
 ~~~
 Cache {
 	AutoClean: boolean?,
-	MaxSize: number?, -- I would make this your server size or a little higher
+	MaxCacheSize: number?, -- I would make this your server size or a little higher
 	EvictLastUsed: boolean? -- when full
 }
 ~~~
@@ -61,12 +62,16 @@ General {
 		Remove = boolean?,
 		Clear = boolean?,
 		Get = boolean?,
-		Validate = boolean?
+		Validate = boolean?,
+		ReadError = boolean?
 	},
 	Retry {
 		Attempts: number?, -- default = 1
 		MinDelay: number?, -- default = 1 (seconds)
 		MaxDelay: number?
+	},
+	SessionLock {
+		LockTime: number? -- default = 30 (seconds)
 	},
 }
 ~~~
@@ -79,7 +84,7 @@ Error {
 	StoreLogTo: string?, -- if none is set but LogToStore is true, it will fail
 	CacheErrors: boolean?,
 	ErrorCacheTime: number?,
-	MaxCacheEntries: number?, -- should be small
+	MaxCacheSize: number?, -- should be small
 }
 ~~~
 

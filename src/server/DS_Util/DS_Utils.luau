@@ -1,42 +1,22 @@
-local Config = require(script.Parent.Config)
+local Config = require(script.Parent.LoadConfig)
 local Cache = require(script.Parent.Cache)
 local SessionLock = require(script.Parent.SessionLock)
 local Error = require(script.Parent.Error)
 local Store = require(script.Parent.Store)
 
+local Players = game:GetService("Players")
+
 local DS_Utils = {}
 
-if not Config then
-	local ConfigService = game:GetService("ConfigService")
-	Config = ConfigService:GetConfig("DS_Utils")
-	type Datastore = {
-		name: string,
-		retryOnFailure: boolean?,
-		cacheResults: boolean?,
-		cacheTime: number?,
-		LockKey: boolean?,
-	}
-	if Config == nil then
-		error("Config is nil. Please ensure that the Config module or service is properly set up.")
-	end
-	local DataStores: DataStore = Config:GetValue("DataStores")
-	local GeneralCon = Config:GetValue("General").Retry
-
-	Config = {
-		DataStores = DataStores,
-		General = GeneralCon,
-	}
-end
-
 local function PlayerKeyLookup(Name: string): number | boolean
-	if game.Players:FindFirstChild(Name) then
-		return game.Players[Name].UserId
+	local player = Players:FindFirstChild(Name)
+	if player and player:IsA("Player") then
+		return player.UserId
 	else
-		local PService = game:GetService("Players")
-		local sucess, userID = pcall(function()
-			return PService:GetUserIdFromNameAsync(Name)
+		local success, userID = pcall(function()
+			return Players:GetUserIdFromNameAsync(Name)
 		end)
-		if sucess then
+		if success then
 			return userID
 		else
 			return false
