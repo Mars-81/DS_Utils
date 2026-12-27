@@ -71,7 +71,8 @@ General {
 		MaxDelay: number?
 	},
 	SessionLock {
-		LockTime: number? -- default = 30 (seconds)
+		LockTime: number?, -- default = 30 (seconds)
+		MetadataKey: string? -- default = "_dsLock"
 	},
 }
 ~~~

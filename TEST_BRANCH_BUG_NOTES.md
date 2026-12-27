@@ -5,8 +5,8 @@ Scope: Static analysis of all modules on `Test_Branch` (`HEAD` commit `1a44168`)
 > **Note:** The existing `NOTES.md`, `Agents.md`, and `tests/` files describe the *pre-overhaul* single-module implementation (`370ecc1`). This file documents bugs in the *current* multi-module overhaul on `Test_Branch`.
 > **Environment note:** No `luau` / `luau-analyze` binary is installed in this VM, so findings are based on static inspection plus verification of Roblox Engine API docs (`create.roblox.com`).
 > **Fix status (branch `fix/test-branch-bug-fixes`):**
-> - **Fixed:** C1 (new shared `LoadConfig.luau`), S1–S11 (`Store.luau`), CA1–CA7 (`Cache.luau`), E1–E5 (`Error.luau`), L1–L5 & L7 (`SessionLock.luau`), `Config.luau` (`PrintMSG`), `DS_Utils.luau` (`LoadConfig`, `PlayerKeyLookup` race/typo), and `README.md` Config field names & `ConfigService` note.
-> - **Left for author decision:** L6 (whether `SessionLock` should remain single-server in-memory or use DataStore/MemoryStore), `DS_Utils.luau` empty stubs + `GetKey`/`SaveKey`/`RemoveKey` vs `README.md` `GetData`/`SaveData`/`RemoveData`/`ReadError`, and DataStore options pass-through in `Store.luau`.
+> - **Fixed:** C1 (new shared `LoadConfig.luau`), S1–S11 (`Store.luau` + `Store.Update` now returns `keyInfo` as 3rd value), CA1–CA7 (`Cache.luau`), E1–E5 (`Error.luau`), L1–L7 (`SessionLock.luau` rewritten for cross-server DataStore metadata locking with GUID token and `Acquire`/`Renew`/`Release`/`Check` API), `Config.luau` (`PrintMSG`, `MetadataKey`), `DS_Utils.luau` (`LoadConfig`, `PlayerKeyLookup` race/typo), and `README.md` Config field names & `ConfigService` note.
+> - **Left for author decision:** `DS_Utils.luau` empty stubs + `GetKey`/`SaveKey`/`RemoveKey` vs `README.md` `GetData`/`SaveData`/`RemoveData`/`ReadError`, and DataStore options pass-through in `Store.luau`.
 
 ---
 

@@ -70,22 +70,22 @@ Store.Update = function(
 	key: string | number,
 	transformation: (...any) -> ...any,
 	returnUpdate: boolean?
-): (any, string?)
+): (any, string?, DataStoreKeyInfo?)
 	local dataStoreConfig = Config.DataStores[storeName]
 	if not dataStoreConfig then
-		return false, "DataStore configuration not found for '" .. tostring(storeName) .. "'"
+		return false, "DataStore configuration not found for '" .. tostring(storeName) .. "'", nil
 	end
 	if key == nil then
-		return false, "Key cannot be nil"
+		return false, "Key cannot be nil", nil
 	end
 
 	local dataStore = DataStoreService:GetDataStore(dataStoreConfig.Name)
-	local success, data = pcall(function()
+	local success, data, keyInfo = pcall(function()
 		return dataStore:UpdateAsync(tostring(key), transformation)
 	end)
 
 	if success then
-		return if returnUpdate then data else true
+		return (if returnUpdate then data else true), nil, keyInfo
 	else
 		return false,
 			"Failed to update data in '"
@@ -93,7 +93,8 @@ Store.Update = function(
 				.. "' for key '"
 				.. tostring(key)
 				.. "': "
-				.. tostring(data)
+				.. tostring(data),
+			nil
 	end
 end
 

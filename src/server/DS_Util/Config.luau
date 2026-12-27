@@ -42,6 +42,7 @@ Config.General = {
 	},
 	SessionLock = {
 		LockTime = 30, -- amount of time the lock will be active for in seconds before it is nullified unless renewed
+		MetadataKey = "_dsLock", -- reserved metadata key used for cross-server session locks
 	},
 }
 
