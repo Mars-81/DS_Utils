@@ -1,43 +1,43 @@
-local Config = require(script.Parent.Config)
+local Config = require(script.Parent.LoadConfig)
 local Cache = require(script.Parent.Cache)
 local Lock = {}
 
--- ngl dont know if I actually wrote this or if this is autocomplete, check for validity
--- yea I think this was autocomplete
+-- NOTE: This lock is currently local to a single server (in-memory via Cache)
+-- and does not synchronize across servers via DataStore/MemoryStore.
+local LockName = if game.JobId ~= "" then game.JobId else "Studio"
 
-if not Config then
-	local ConfigService = game:GetService("ConfigService")
-	Config = ConfigService:GetConfig("DS_Utils")
+local function makeLockKey(storeName: string, key: string | number): string
+	return "SessionLock:" .. LockName .. ":" .. tostring(storeName) .. ":" .. tostring(key)
 end
 
-local LockName = game.JobId
+Lock.GenerateLock = function(storeName: string, key: string | number): { any }?
+	local duration = Config.General.SessionLock.LockTime or 30 -- Lock expires after 30 seconds by default
+	local expiresAt = os.time() + duration
+	local lockKey = makeLockKey(storeName, key)
 
-Lock.GenerateLock = function(storeName: string, key: string)
-	local lockTime = os.time() + Config.General.SessionLock.LockTime -- Lock expires after 30 seconds
-	Cache.Add(LockName .. key, storeName .. key, lockTime) -- realilistically this is kinda just a bad way to do this caching?
+	if not Cache.Add(lockKey, expiresAt, duration) then
+		return nil
+	end
 
-	return { LockName, lockTime }
+	return { LockName, expiresAt }
 end
 
-Lock.RemoveLock = function(key: string)
-	Cache.Remove(LockName .. key)
+Lock.RemoveLock = function(storeName: string, key: string | number): boolean
 	-- uh herr derr idk  this legit only effects the cache but like I'm split on if this should call any store calls or not because people may wanna and should want to set custom meta data and if not kinda whats the point of this
 	-- I'll look this over and consider it more when its not 4 am and I'm not tired
+	return Cache.Remove(makeLockKey(storeName, key))
 end
 
--- I hate this game, this kinda sucks
-Lock.CheckLock = function(key: string)
-	local lockValue = Cache.Get(LockName .. key)
-	if lockValue then
+Lock.CheckLock = function(storeName: string, key: string | number): boolean
+	local lockKey = makeLockKey(storeName, key)
+	local lockValue = Cache.Get(lockKey)
+	if typeof(lockValue) == "number" then
 		if os.time() < lockValue then
 			return true -- Lock is still valid
 		else
 			Cache.Remove(lockKey) -- Lock has expired, remove it
 			return false
 		end
-
-		-- like may aswell
-		Cache.Validate(key) -- or even all beforehand and then do this if and then if there ret true if not ret false like klajsdkdaskjjdaskl
 	end
 	return false -- No lock found
 end
